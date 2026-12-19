@@ -14,6 +14,7 @@ public class AddEditActivity extends AppCompatActivity {
     EditText etTitle, etDescription;
     Button btnSave, btnDelete;
     TextView tvHeading;
+    DatabaseHelper dbHelper;
 
     int taskId = -1;
 
@@ -27,6 +28,7 @@ public class AddEditActivity extends AppCompatActivity {
         btnSave = findViewById(R.id.btnSave);
         btnDelete = findViewById(R.id.btnDelete);
         tvHeading = findViewById(R.id.tvHeading);
+        dbHelper = new DatabaseHelper(this);
 
         taskId = getIntent().getIntExtra("id", -1);
 
@@ -41,8 +43,9 @@ public class AddEditActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> saveTask());
 
         btnDelete.setOnClickListener(v -> {
+            dbHelper.deleteTask(taskId);
             Toast.makeText(this, "Task deleted", Toast.LENGTH_SHORT).show();
-            finish();   // close this screen, go back
+            finish();
         });
     }
 
@@ -56,8 +59,10 @@ public class AddEditActivity extends AppCompatActivity {
         }
 
         if (taskId == -1) {
+            dbHelper.addTask(title, desc);
             Toast.makeText(this, "Task added", Toast.LENGTH_SHORT).show();
         } else {
+            dbHelper.updateTask(taskId, title, desc);
             Toast.makeText(this, "Task updated", Toast.LENGTH_SHORT).show();
         }
         finish();

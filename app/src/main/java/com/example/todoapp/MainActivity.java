@@ -17,6 +17,7 @@ public class MainActivity extends AppCompatActivity {
     ListView listView;
     Button btnAdd;
     TextView tvEmpty;
+    DatabaseHelper dbHelper;
     ArrayList<Task> taskList;
 
     @Override
@@ -27,21 +28,7 @@ public class MainActivity extends AppCompatActivity {
         listView = findViewById(R.id.listView);
         btnAdd = findViewById(R.id.btnAdd);
         tvEmpty = findViewById(R.id.tvEmpty);
-
-        taskList = new ArrayList<>();
-        taskList.add(new Task(1, "Buy groceries", "Milk, eggs, bread"));
-        taskList.add(new Task(2, "Finish project", "Complete the mobile app"));
-        taskList.add(new Task(3, "Call friend", "Ask about the assignment"));
-
-        ArrayAdapter<Task> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_list_item_1, taskList);
-        listView.setAdapter(adapter);
-
-        if (taskList.isEmpty()) {
-            tvEmpty.setVisibility(View.VISIBLE);
-        } else {
-            tvEmpty.setVisibility(View.GONE);
-        }
+        dbHelper = new DatabaseHelper(this);
 
         btnAdd.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AddEditActivity.class);
@@ -56,5 +43,24 @@ public class MainActivity extends AppCompatActivity {
             intent.putExtra("description", task.getDescription());
             startActivity(intent);
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadTasks();
+    }
+
+    private void loadTasks() {
+        taskList = dbHelper.getAllTasks();
+        ArrayAdapter<Task> adapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_list_item_1, taskList);
+        listView.setAdapter(adapter);
+
+        if (taskList.isEmpty()) {
+            tvEmpty.setVisibility(View.VISIBLE);
+        } else {
+            tvEmpty.setVisibility(View.GONE);
+        }
     }
 }
